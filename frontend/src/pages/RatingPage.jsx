@@ -1,7 +1,8 @@
-import { addDays, api, fmtPeriod, today } from '../api.js';
+import { api } from '../api.js';
 import { useLoad } from '../hooks.js';
 import DayPicker from '../components/DayPicker.jsx';
 import DrawingGrid from '../components/DrawingGrid.jsx';
+import PeriodNav from '../components/PeriodNav.jsx';
 import Status from '../components/Status.jsx';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -78,15 +79,7 @@ export default function RatingPage({ period, day: dayParam, by }) {
 
       {/* Поки вантажиться новий період, rating ще від попереднього — тому беремо період з самих даних */}
       {rating && ['week', 'month', 'year'].includes(rating.period) && (
-        <div className="period-nav">
-          <a href={href(rating.period, addDays(rating.from, -1), by)} aria-label="Попередній">‹</a>
-          <strong>{fmtPeriod(rating.period, rating.from, rating.to)}</strong>
-          {rating.to < today() ? (
-            <a href={href(rating.period, addDays(rating.to, 1), by)} aria-label="Наступний">›</a>
-          ) : (
-            <span className="disabled">›</span>
-          )}
-        </div>
+        <PeriodNav period={rating.period} from={rating.from} to={rating.to} hrefFor={(d) => href(rating.period, d, by)} />
       )}
 
       {rating ? (

@@ -36,6 +36,8 @@ const visitorOf = (req) => {
 
 const dayOf = (req) => (DAY_RE.test(req.query.day || '') ? req.query.day : undefined);
 
+const GALLERY_PERIODS = ['week', 'month', 'year'];
+
 export function createServer() {
   const app = express();
 
@@ -59,10 +61,14 @@ export function createServer() {
     res.json(await listChildren());
   });
 
+  // Без period — масив малюнків (за день або дитини).
+  // З period=week|month|year — { period, from, to, drawings } за період, що містить day (за замовчуванням сьогодні)
   app.get('/api/drawings', async (req, res) => {
     const childId = Number(req.query.child) || undefined;
-    const drawings = await listDrawings({ day: dayOf(req), childId, visitorId: visitorOf(req) });
-    res.json(drawings.map(withUrls));
+    const period = GALLERY_PERIODS.includes(req.query.period) ? req.query.period : null;
+    const range = period && (await periodRange(period, dayOf(req)));
+    const drawings = (await listDrawings({ day: dayOf(req), range, childId, visitorId: visitorOf(req) })).map(withUrls);
+    res.json(period ? { period, from: range.from, to: range.to, drawings } : drawings);
   });
 
   // period: day | week | month | year | all; day — будь-яка дата всередині періоду (за замовчуванням сьогодні)

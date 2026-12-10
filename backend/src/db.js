@@ -99,9 +99,10 @@ const drawingsQuery = (visitorId) =>
     )
     .groupBy('d.id', 'c.name');
 
-export function listDrawings({ day, childId, visitorId }) {
+// range — { from, to } з periodRange: малюнки за тиждень / місяць / рік замість одного дня
+export function listDrawings({ day, range, childId, visitorId }) {
   return drawingsQuery(visitorId)
-    .modify((q) => day && q.whereRaw(`${DAY} = ?::date`, [day]))
+    .modify((q) => (range ? inRange(q, range) : day && q.whereRaw(`${DAY} = ?::date`, [day])))
     .modify((q) => childId && q.where('d.child_id', childId))
     .orderBy('d.id', 'desc');
 }
